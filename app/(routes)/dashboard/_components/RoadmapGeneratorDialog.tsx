@@ -1,0 +1,188 @@
+"use client";
+import React, { useState } from 'react';
+import axios from 'axios';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from "@/components/ui/dialog";
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Loader2Icon, SparklesIcon } from 'lucide-react';
+import { v4 } from 'uuid';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/use-auth';
+
+function RoadmapGeneratorDialog({ openDialog, setOpenDialog }: any) {
+  const [userInput, setUserInput] = useState<string>("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const { has } = useAuth();
+
+  const GenerateRoadmap = async () => {
+    const roadmapId = v4();
+    setLoading(true);
+    try {
+      // @ts-ignore
+      const hasSubscriptionEnabled = await has({ plan: 'pro' })
+      if (!hasSubscriptionEnabled) {
+        const resultHistory = await axios.get('/api/history');
+        const historyList = resultHistory.data;
+        const isPresent = await historyList.find((item: any) => item?.aiAgentType == '/ai-tools/ai-roadmap-agent')
+        router.push('/billing')
+        if (isPresent) {
+          return null;
+        }
+      }
+      const result = await axios.post('/api/ai-roadmap-agent', {
+        roadmapId: roadmapId,
+        userInput: userInput
+      });
+      console.log(result.data);
+      router.push('/ai-tools/ai-roadmap-agent/' + roadmapId);
+    } catch (e) {
+      console.log(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Enter Position/Skills to Generate Roadmap</DialogTitle>
+          <DialogDescription asChild>
+            <div className='mt-2'>
+              <Input
+                placeholder='e.g Full Stack Developer'
+                onChange={(event) => setUserInput(event.target.value)}
+              />
+            </div>
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant={'outline'} onClick={() => setOpenDialog(false)}>Cancel</Button>
+          <Button
+            onClick={GenerateRoadmap}
+            disabled={loading || !userInput}
+          >
+            {loading ? <Loader2Icon className='animate-spin' /> : <SparklesIcon />}
+            Generate
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+export default RoadmapGeneratorDialog;
+
+
+
+
+
+// "use client";
+
+// import React, { useState } from 'react';
+// import axios from 'axios';
+// import {
+//   Dialog,
+//   DialogContent,
+//   DialogDescription,
+//   DialogHeader,
+//   DialogTitle,
+//   DialogTrigger,
+//   DialogFooter
+// } from "@/components/ui/dialog";
+// import { Input } from '@/components/ui/input';
+// import { Button } from '@/components/ui/button';
+// import { Loader2Icon, SparklesIcon } from 'lucide-react';
+// import { v4 } from 'uuid';
+
+
+// function RoadmapGeneratorDialog({ openDialog, setOpenDialog }: any) {
+//     const [userInput,setUserInput] = useState<string>();
+//     const [loading, setLoading] = useState(false);
+//     const router = useRouter();
+//     const GenerateRoadmap= async()=>{
+//         const roadmapId = v4();
+//         setLoading(true);
+//         try{
+//             const result= await axios.post('/api/ai-roadmap-agent',{
+//                 roadmapId : roadmapId,
+//                 userInput: userInput
+//             })
+//             console.log(result.data);
+//             router.push('/ai-tools/ai-roadmap-agent/'+roadmapId)
+//             setLoading(false);
+//         }catch(e){
+//             setLoading(false);
+//             console.log(e)
+//         }
+//     }
+//   return (
+//     <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+//       {/* <DialogTrigger>Open</DialogTrigger> */}
+//       <DialogContent>
+//         <DialogHeader>
+//           <DialogTitle>Enter Position/Skills to Generate Roadmap</DialogTitle>
+//           <DialogDescription asChild>
+//             <div className='mt-2'>
+//               <Input placeholder='e.g Full Stack Developer' 
+//               onChange={(event)=>setUserInput(event?.target.value)}
+//               />
+//             </div>
+//           </DialogDescription>
+//         </DialogHeader>
+//         <DialogFooter>
+//           <Button variant={'outline'}>Cancel</Button>
+//           <Button onClick={GenerateRoadmap} disabled={loading || !userInput}>{loadin?<Loader2Icon className='animate-spin'/>:<SparklesIcon />}Generate</Button>
+//         </DialogFooter>
+//       </DialogContent>
+//     </Dialog>
+//   );
+// }
+
+// export default RoadmapGeneratorDialog;
+
+
+
+
+
+// // import React from 'react'
+// // import {
+// //   Dialog,
+// //   DialogContent,
+// //   DialogDescription,
+// //   DialogHeader,
+// //   DialogTitle,
+// //   DialogTrigger,
+// // } from "@/components/ui/dialog"
+// // import { Input } from 'postcss'
+// // import { Button } from '@/components/ui/button'
+
+// // function RoadmapGeneratorDialog({openDialog, setOpenDialog}:any) {
+// //   return (
+// //     <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+// //   {/* <DialogTrigger>Open</DialogTrigger> */}
+// //   <DialogContent>
+// //     <DialogHeader>
+// //       <DialogTitle>Enter Position/Skills to Generate Roadmap</DialogTitle>
+// //       <DialogDescription>
+// //         <div>
+// //             <Input placeholder='e.g Full Stack Developer'/>
+// //         </div>
+// //       </DialogDescription>
+// //     </DialogHeader>
+// //     <DialogFooter>
+// //         <Button>Cancel</Button>
+// //         <Button><SparklesIcon/>Generate</Button>
+// //     </DialogFooter>
+// //   </DialogContent>
+// // </Dialog>
+// //   )
+// // }
+
+// // export default RoadmapGeneratorDialog
